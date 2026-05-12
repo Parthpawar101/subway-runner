@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Subway Runner — Fast-paced 3D endless runner." />
+  <title>Subway Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <canvas id="bg"></canvas>
+
+  <!-- HUD (gameplay only) -->
+  <div id="hud">
+    <div id="score-pill">
+      <span class="hud-label">PTS</span>
+      <div id="score-display">0</div>
+    </div>
+    <div id="hud-right">
+      <div id="coin-pill">
+        <span class="hud-label">COINS</span>
+        <div id="coin-display">0</div>
+      </div>
+      <div id="dist-pill">
+        <span class="hud-label">DIST</span>
+        <div id="dist-display">0m</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Powerup bars -->
+  <div id="powerups-container">
+    <div id="magnet-bar-wrap" class="powerup-bar-wrap hidden">
+      <div class="pw-header">
+        <span class="pw-icon-text">MAG</span>
+        <span class="pw-label">Magnet</span>
+        <span class="pw-timer" id="magnet-timer">15s</span>
+      </div>
+      <div class="bar-bg">
+        <div id="magnet-bar-fill" class="bar-fill"></div>
+      </div>
+    </div>
+    <div id="potion-bar-wrap" class="powerup-bar-wrap hidden">
+      <div class="pw-header">
+        <span class="pw-icon-text">SHD</span>
+        <span class="pw-label">Shield</span>
+        <span class="pw-timer" id="potion-timer">10s</span>
+      </div>
+      <div class="bar-bg">
+        <div id="potion-bar-fill" class="bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (top-right, non-blocking) -->
+  <div id="toast-container"></div>
+
+  <!-- ═══ LOBBY / START SCREEN ═══ -->
+  <div id="start-screen" class="overlay">
+    <div class="start-particles" id="start-particles"></div>
+
+    <!-- Half-circle sidebar (left) -->
+    <nav class="lobby-sidebar" id="lobby-sidebar">
+      <button class="nav-item active" id="nav-home" data-nav="home">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </svg>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" id="nav-avatar" data-nav="avatar">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+        </svg>
+        <span class="nav-label">Avatar</span>
+      </button>
+      <button class="nav-item" id="nav-shop" data-nav="shop">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM5.2 4l.94 2H18c.72 0 1.36.37 1.73.93l2.27 4.54c.27.54.27 1.2-.03 1.71L20.17 15H7L5.5 6H3V4H5.2z" />
+        </svg>
+        <span class="nav-label">Shop</span>
+      </button>
+      <button class="nav-item" id="nav-mission" data-nav="mission">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+        </svg>
+        <span class="nav-label">Mission</span>
+      </button>
+    </nav>
+
+    <!-- Best score — top right -->
+    <div class="lobby-best-badge" id="lobby-best-badge">
+      <span class="lobby-best-label">BEST</span>
+      <span id="best-score-val">0</span>
+    </div>
+
+    <!-- Title at top -->
+    <div class="lobby-top">
+      <h1 class="lobby-title">SUBWAY RUNNER</h1>
+      <p class="lobby-sub">ENDLESS SPRINT</p>
+    </div>
+
+    <!-- Play button at bottom -->
+    <div class="lobby-bottom">
+      <button class="play-btn" id="start-btn">PLAY</button>
+      <p class="lobby-hint">SPACE &nbsp;·&nbsp; TAP &nbsp;·&nbsp; SWIPE</p>
+    </div>
+  </div>
+
+  <!-- ═══ GAME OVER ═══ -->
+  <div id="gameover-screen" class="overlay hidden">
+    <h1 class="go-title">GAME OVER</h1>
+    <div class="go-score-wrap">
+      <div class="go-score-label">SCORE</div>
+      <div id="final-score">0</div>
+    </div>
+    <div id="final-coins">0 COINS</div>
+    <div id="new-best-badge">NEW BEST</div>
+    <div id="rank-badge" class="rank-badge">
+      <span class="rank-tier" id="rank-tier">III</span>
+      <span class="rank-text">RANK</span>
+      <span class="rank-name" id="rank-name">BRONZE</span>
+    </div>
+    <div class="go-buttons">
+      <button class="go-btn go-btn-primary" id="restart-btn">PLAY AGAIN</button>
+      <button class="go-btn go-btn-secondary" id="best-btn">BEST &nbsp;<span id="go-best-val">0</span></button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script type="module" src="js/main.js?v=19"></script>
+</body>
+
+</html>

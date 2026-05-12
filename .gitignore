@@ -1,0 +1,10 @@
+node_modules/
+.vscode/
+v3/
+v3.3_backup/
+v3_stable_backup/
+v4_backup/
+v4_lobby_backup/
+v5_radial_ui_backup/
+game_old_backup.js
+*.log
